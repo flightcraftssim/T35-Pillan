@@ -1,0 +1,4 @@
+wave = "Effects/T35/MarkerMiddleIn.ogg"
+gain = 0.3
+inner_radius = 10
+outer_radius = 100

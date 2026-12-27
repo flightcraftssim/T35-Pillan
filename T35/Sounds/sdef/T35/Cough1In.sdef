@@ -1,0 +1,4 @@
+wave = "Effects/T35/Cough1In.ogg"
+gain = 1.0
+inner_radius = 10
+outer_radius = 100

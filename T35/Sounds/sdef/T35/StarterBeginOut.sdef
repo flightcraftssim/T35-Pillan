@@ -1,0 +1,4 @@
+wave = "Effects/T35/StarterBeginOut.ogg"
+gain = 1.12
+inner_radius = 12
+outer_radius = 900

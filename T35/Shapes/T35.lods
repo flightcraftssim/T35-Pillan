@@ -1,0 +1,8 @@
+model = {
+	lods = {
+		{"T35.edm",        100.0};
+		{"T35_lod1.edm",   500.0};
+		{"T35_lod2.edm", 15000.0};
+	};
+	collision_shell = "T35_collision.edm";
+}
