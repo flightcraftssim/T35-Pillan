@@ -13,7 +13,7 @@ declare_plugin(plugin_ID, {
 	displayName   = _("T-35 Pillán"),
 	shortName     = "T-35",
 	fileMenuName  = _("T-35 Pillán"),
-	version       = "1.9.6",
+	version       = "1.9.7",
 	state         = "installed",
 	developerName = "T-35 mod project",
 	info          = _("ENAER T-35C Pillán, E.26 Tamiz in the Spanish Air Force. Two-seat primary trainer with its own flight model and cockpit. Test version."),

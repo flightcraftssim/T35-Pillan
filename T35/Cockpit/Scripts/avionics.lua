@@ -3,7 +3,7 @@
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 dofile(LockOn_Options.script_path .. "beacons.lua")
 dofile(LockOn_Options.script_path .. "breakers.lua")
-local VERSION = "1.9.6"				-- as in entry.lua; on screen at the start, to see which version DCS has loaded
+local VERSION = "1.9.7"				-- as in entry.lua; on screen at the start, to see which version DCS has loaded
 local dev = GetSelf()
 local sensors = get_base_data()
 

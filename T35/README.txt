@@ -1,4 +1,4 @@
-ENAER T-35C PILLAN (E.26 TAMIZ) FOR DCS WORLD  -  v1.9.6, flyable
+ENAER T-35C PILLAN (E.26 TAMIZ) FOR DCS WORLD  -  v1.9.7, flyable
 
 INSTALL
 1. Close DCS.
@@ -12,6 +12,10 @@ INSTALL
 
 Version 1.3 was flown in DCS. The brighter lights and the new engine sound of 1.3.1 and the new textures of 1.4 and 1.5 have not been checked there yet,
 and nothing of 1.6 to 1.9 has.
+
+NEW IN 1.9.7
+- New pictures for the loading screen and the briefing window, taken from film of this mod in DCS. They replace a photo of the real
+  79-53. Nothing else has changed.
 
 NEW IN 1.9.6
 - The landing light is dimmer: brightness 2.0 instead of 9.2 and reach 315 m instead of 400 m, the values of the taxi light of the
@@ -86,14 +90,14 @@ NEW IN 1.9
 - New wheels: tyres with five grooves and lettering, white dished rims with bolts, axle nut and valve.
 
 NEW IN 1.8
-- The photo of the Pillan is also there for the loading screen (Theme\ME\loading-window.png). If DCS shows another picture there,
+- The picture of the Pillan is also there for the loading screen (Theme\ME\loading-window.png). If DCS shows another picture there,
   choose the theme "T-35 Pillan" in the options of DCS.
 - Inside of the canopy and windscreen frames: new shape, screwed strips that hold the glass, rubber seals, worn paint.
 - Rudder pedals: cast aluminium with ribs, a rim and the engraved name ENAER.
 - Floor: ribbed heel plates in front of the pedals, stiffening beads, rivets, paint worn by boots.
 
 NEW IN 1.7.3
-- Photo of the Pillan in the briefing window (Theme\ME\briefing-map-T35.png). DCS shows it when a mission has no picture of its own.
+- Picture of the Pillan in the briefing window (Theme\ME\briefing-map-T35.png). DCS shows it when a mission has no picture of its own.
 
 NEW IN 1.7.2
 - The click sounds of 1.7 and 1.7.1 are gone.
