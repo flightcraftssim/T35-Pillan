@@ -1,4 +1,4 @@
-ENAER T-35C PILLAN (E.26 TAMIZ) FOR DCS WORLD  -  v1.9.7, flyable
+ENAER T-35C PILLAN (E.26 TAMIZ) FOR DCS WORLD  -  v1.9.9, flyable
 
 INSTALL
 1. Close DCS.
@@ -12,6 +12,20 @@ INSTALL
 
 Version 1.3 was flown in DCS. The brighter lights and the new engine sound of 1.3.1 and the new textures of 1.4 and 1.5 have not been checked there yet,
 and nothing of 1.6 to 1.9 has.
+
+NEW IN 1.9.9
+- The outside air thermometer below the mirror has a face, a needle that shows the temperature, and a seal where it goes through the
+  windshield. Before it was a blank grey disc on a rod.
+- The frequency knobs of COMM, NAV (the large one) and ADF and the four code knobs of the transponder go one step for each click of the
+  mouse (left button back, right button on) or of the wheel, as in the community A-4E-C. Before, a small movement of the mouse with the
+  button down sent many steps, and the figures ran away. The small NAV knob still turns with the wheel, because a click pulls it.
+- The ADF starts on the nearest beacon in range instead of 300 kHz.
+- COMM RADIO, below: what to do when the menu of a tower is empty after landing.
+None of this has been checked in DCS yet.
+
+NEW IN 1.9.8
+- The keys and axes of the Pillan are back in Control Options. From 1.9.4 to 1.9.7 the page was almost empty, because DCS could not load
+  the list of commands. Not checked in DCS yet.
 
 NEW IN 1.9.7
 - New pictures for the loading screen and the briefing window, taken from film of this mod in DCS. They replace a photo of the real
@@ -321,7 +335,7 @@ Towers        Right Shift + N (list)  Mirror                         M (on/off)
 Starter       Right Ctrl + Home (hold) Its cover                      Right Alt + Home
 Transponder   Right Ctrl + I, Right Shift + I (switch), Right Alt + I (IDENT)
 Fuel selector Right Ctrl + F          (left, right, off: change tank now and then, each feeds the engine alone)
-Switches, levers and knobs should also work with the mouse; levers and knobs turn with the wheel.
+Switches, levers and knobs should also work with the mouse; levers and knobs turn with the wheel, radio knobs also with a click (left back, right on).
 The kneeboard has all the procedures.
 
 COMM RADIO
@@ -335,6 +349,9 @@ The left half of the KX 165 at the lower left of the panel. Left window: in use.
    airfield. In flight, with the option Easy Communication off, use push to talk: Right Alt + \. You can put both on the joystick
    under Controls, "T-35 Pillán", Communications.
 5. INTERCOM switch, in the middle of the panel: COLD in flight. On HOT the ground crew hears you without opening the canopy.
+6. The menu of the tower says "Arrival. Parking" and offers nothing but F11 and F12: that is DCS's own controller after a landing, not
+   the radio. According to reports on the DCS forum the menu comes back when you stop the engine and start it again. You can also take off
+   without asking.
 The radio covers 118.000 to 136.975 MHz. A few airfields use a higher frequency and cannot be called.
 
 RADIO NAVIGATION
@@ -351,7 +368,7 @@ ILS        Tune the ILS frequency and turn the CRS knob to the runway course. Th
            They come into view within 15 NM in front of the runway. The kneeboard has a page for the approach.
 DME        Above the horizon: distance in NM, speed towards or away in knots, minutes. Switch on N1. HLD keeps the station you had.
            The maps list no DME for an ILS, so with an ILS it shows the distance to the touchdown point.
-ADF        Below the audio panel. The knobs turn the standby frequency in the right window, the button FRQ exchanges it. The button ADF in: the
+ADF        Below the audio panel. It starts on the nearest beacon in range. The knobs turn the standby frequency in the right window, the button FRQ exchanges it. The button ADF in: the
            needle of the RMI points to the beacon. Out: only the antenna, the needle lies to the right.
 Markers    Three lights above the airspeed indicator with their tones: O blue, outer; M amber, middle; A white, inner. Only on maps that have such beacons.
 Slave      The small meter below the EGT. SLAVE: the magnetic compass keeps the card of the HSI right. FREE: turn it yourself.

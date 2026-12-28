@@ -77,6 +77,16 @@ function adf_station(khz, x, z)
 	return best
 end
 
+-- The frequency of the nearest beacon in range in kHz, or 0: what the ADF is set to at the start.
+function adf_nearest(x, z)
+	local best, near = 0, 1e9
+	for _i, s in ipairs(homers) do
+		local d, khz = distance(s, x, z), math.floor(s.hz / 1000 + 0.5)
+		if d < near and d < s.range and khz >= 200 and khz <= 1799 then best, near = khz, d end
+	end
+	return best
+end
+
 -- Marker beacon under the aircraft: 0 none, 1 outer, 2 middle, 3 inner. DCS's homers with a marker have a bit for it in their type.
 -- The beam is a cone that opens upwards; on HIGH the receiver hears it twice as far. The sizes are estimates.
 function marker_below(x, y, z, high)

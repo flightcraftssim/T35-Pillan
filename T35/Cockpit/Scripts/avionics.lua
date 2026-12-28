@@ -3,7 +3,7 @@
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 dofile(LockOn_Options.script_path .. "beacons.lua")
 dofile(LockOn_Options.script_path .. "breakers.lua")
-local VERSION = "1.9.7"				-- as in entry.lua; on screen at the start, to see which version DCS has loaded
+local VERSION = "1.9.9"				-- as in entry.lua; on screen at the start, to see which version DCS has loaded
 local dev = GetSelf()
 local sensors = get_base_data()
 
@@ -38,6 +38,10 @@ headset:set(0)
 local greet = 5						-- seconds after the start in which the hint about the chocks may come
 local CREW_TIME = 4					-- seconds
 adf_bearing:set(-1)
+local adf_start = get_param_handle("T35_ADF_START")		-- kHz of the nearest beacon at the start; the flight model sets the ADF to it once
+adf_start:set(0)
+get_param_handle("T35_ZERO"):set(0)			-- for the gauge Detent, see clickabledata.lua
+local started = false
 nav_signal:set(0)
 slope_on:set(0)
 dme_nm:set(-1)
@@ -103,6 +107,7 @@ function update()
 	if wait <= 0 then
 		wait = 0.2
 		local x, y, z = sensors.getSelfCoordinates()
+		if not started then started = true; adf_start:set(adf_nearest(x, z)) end
 		adf_bearing:set(adf_station(adf_khz:get() or 0, x, z))
 		marker:set(marker_below(x, y, z, (sense:get() or 1) == 0))
 		local signal, bearing, runway, off_path, range = nav_station(nav_mhz:get() or 0, x, y, z)

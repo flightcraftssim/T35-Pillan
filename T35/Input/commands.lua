@@ -166,7 +166,7 @@ T35_KEYS = {
 	{ 'Accelerometer reset',    'Instruments', nil, T35_CMD.GReset },
 }
 
-dofile(folder .. "../../Cockpit/Scripts/breakers.lua")		-- the same list for the mouse, the keys and the failures
+-- breakers.lua, the same list for the mouse, the keys and the failures. default.lua loads it: DCS does not give "folder" to this file
 breaker_keys(T35_KEYS)
 
 function t35_bindings(with_keys)

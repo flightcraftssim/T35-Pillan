@@ -31,6 +31,25 @@ local function knob(hint, command)
 	}
 end
 
+-- A radio knob with clicks, as the frequency knobs of the community A-4E-C: one step for each click of the mouse (left back, right on) or of
+-- the wheel. A lever as above sends a step for every little movement of the mouse while the button is down.
+-- DCS adds arg_value to where the argument stands, so the gauge Detent in mainpanel_init.lua holds the one they share at 0.
+local DETENT = 305
+local function detent(hint, command)
+	return {
+		class     = { class_type.TUMB, class_type.TUMB },
+		hint      = hint,
+		device    = devices.AVIONICS,
+		action    = { command, command },
+		arg       = { DETENT, DETENT },
+		arg_value = { -1, 1 },
+		arg_lim   = { { -1, 1 }, { -1, 1 } },
+		updatable = false,
+		cycle     = false,
+		use_OBB   = true,
+	}
+end
+
 -- every click changes the position
 local function switch(hint, command)
 	return {
@@ -52,16 +71,16 @@ elements["PNT_CRS"]         = knob(_("HSI course"), device_commands.Course)
 elements["PNT_HDG_BUG"]     = knob(_("HSI heading mark"), device_commands.HdgBug)
 elements["PNT_CARD"]        = knob(_("Slave meter: turns the compass card, with the other switch on FREE"), device_commands.Card)
 elements["PNT_EGT_MARK"]    = knob(_("EGT: red hand"), device_commands.EgtMark)
-elements["PNT_NAV_MHZ"]     = knob(_("NAV frequency, 1 MHz, in the standby window"), device_commands.NavMhz)
-elements["PNT_ADF_100"]     = knob(_("ADF frequency, 100 kHz"), device_commands.Adf100)
-elements["PNT_ADF_10"]      = knob(_("ADF frequency, 10 kHz"), device_commands.Adf10)
-elements["PNT_ADF_1"]       = knob(_("ADF frequency, 1 kHz"), device_commands.Adf1)
+elements["PNT_NAV_MHZ"]     = detent(_("NAV frequency, 1 MHz, in the standby window"), device_commands.NavMhz)
+elements["PNT_ADF_100"]     = detent(_("ADF frequency, 100 kHz"), device_commands.Adf100)
+elements["PNT_ADF_10"]      = detent(_("ADF frequency, 10 kHz"), device_commands.Adf10)
+elements["PNT_ADF_1"]       = detent(_("ADF frequency, 1 kHz"), device_commands.Adf1)
 elements["PNT_DME_MODE"]    = knob(_("DME: off, NAV 1, hold, NAV 2"), device_commands.DmeMode)
 elements["PNT_SEAL"]        = knob(_("Canopy seal: dump, off, on"), device_commands.Seal)
-elements["PNT_XPDR_1000"]   = knob(_("Transponder code, first figure"), device_commands.Xpdr1000)
-elements["PNT_XPDR_100"]    = knob(_("Transponder code, second figure"), device_commands.Xpdr100)
-elements["PNT_XPDR_10"]     = knob(_("Transponder code, third figure"), device_commands.Xpdr10)
-elements["PNT_XPDR_1"]      = knob(_("Transponder code, fourth figure"), device_commands.Xpdr1)
+elements["PNT_XPDR_1000"]   = detent(_("Transponder code, first figure"), device_commands.Xpdr1000)
+elements["PNT_XPDR_100"]    = detent(_("Transponder code, second figure"), device_commands.Xpdr100)
+elements["PNT_XPDR_10"]     = detent(_("Transponder code, third figure"), device_commands.Xpdr10)
+elements["PNT_XPDR_1"]      = detent(_("Transponder code, fourth figure"), device_commands.Xpdr1)
 elements["PNT_XPDR_MODE"]   = knob(_("Transponder: off, standby, on, altitude, test"), device_commands.XpdrMode)
 elements["PNT_THROTTLE"]    = knob(_("Throttle"), device_commands.Throttle)
 elements["PNT_RPM"]         = knob(_("Propeller rpm"), device_commands.Rpm)
@@ -178,7 +197,7 @@ for name, e in pairs(elements) do
 		local copy = {}
 		for k, v in pairs(e) do copy[k] = v end
 		copy.arg = {}
-		for i = 1, #e.arg do copy.arg[i] = free_arg() end
+		for i = 1, #e.arg do copy.arg[i] = e.arg[i] == DETENT and DETENT or free_arg() end
 		copy.crew_member_access = { 1 }
 		rear[name .. "_REAR"] = copy
 	end

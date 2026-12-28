@@ -13,5 +13,6 @@ COMM_RADIO = {
 	figures   = { "T35_COMM_F1", "T35_COMM_F2", "T35_COMM_F3", "T35_COMM_F4", "T35_COMM_F5" },
 	standby   = { "T35_COMM_S1", "T35_COMM_S2", "T35_COMM_S3", "T35_COMM_S4", "T35_COMM_S5" },
 	transmits = "T35_COMM_TX",	-- the window has no room for the last 5 of 122.825
+	still_arg = 305,				-- as DETENT in clickabledata.lua
 	points    = { mhz = "PNT_COMM_MHZ", khz = "PNT_COMM_KHZ", power = "PNT_COMM_POWER", swap = "PNT_COMM_SWAP" },
 }
