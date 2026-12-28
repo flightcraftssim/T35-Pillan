@@ -55,6 +55,8 @@ local function load_map()
 			local rough = direction(l, l.slope.x, l.slope.z)
 			l.course = l.course or rough
 			if math.abs(angle(l.course, rough)) > 90 then l.course = l.course + 180 end
+		elseif l.course then
+			l.course = l.course + 180			-- DCS's files give the direction from the runway back to the aircraft on its approach
 		end
 	end
 	for _i, v in ipairs(vors) do			-- a DME that has its own entry beside a VOR
@@ -131,8 +133,11 @@ function nav_station(mhz, x, y, z)
 					dme = slant(g, x, y, z)			-- the maps list no DME for an ILS: this one stands at the touchdown point
 					local out = distance(g, x, z)
 					local up = math.deg(math.atan2(y - (g.height or 0), out))
-					if g.height and off < 10 and math.abs(angle(direction(g, x, z), s.course)) < 60 and out < 28000
-						and up > 0.45 * GLIDE_PATH and up < 1.75 * GLIDE_PATH then off_path = GLIDE_PATH - up end
+					-- As in the community A-4E-C, far above or below the path the pointers stay at their stop and do not go away.
+					-- The lower limit hides them on the ground.
+					if g.height and off < 10 and math.abs(angle(direction(g, x, z), s.course)) < 60 and out < 28000 and up > 0.3 and up < 20 then
+						off_path = GLIDE_PATH - up
+					end
 				end
 			end
 		end

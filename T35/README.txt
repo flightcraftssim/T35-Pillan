@@ -1,4 +1,4 @@
-ENAER T-35C PILLAN (E.26 TAMIZ) FOR DCS WORLD  -  v1.9.9, flyable
+ENAER T-35C PILLAN (E.26 TAMIZ) FOR DCS WORLD  -  v1.9.10, flyable
 
 INSTALL
 1. Close DCS.
@@ -11,7 +11,20 @@ INSTALL
    To park one as scenery, use a static object, category Planes.
 
 Version 1.3 was flown in DCS. The brighter lights and the new engine sound of 1.3.1 and the new textures of 1.4 and 1.5 have not been checked there yet,
-and nothing of 1.6 to 1.9 has.
+and nothing of 1.6 to 1.9.8 has. 1.9.9 was flown.
+
+NEW IN 1.9.10
+- The figures of the COMM radio stand still. DCS moves a value of the cockpit on in the direction of its last change until the mod sets it
+  again, and the COMM radio set its figures only when they changed. So one click could run through several numbers, even past 136, and
+  after switching on the window counted down to 000.00. The frequency inside the radio was right all the time.
+- ILS: high above the glide path the two yellow pointers of the HSI stay at the bottom, and far below it at the top. Before, they went
+  away above 5.25 and below 1.35 degrees, just when you need them. They show within 15 NM and 10 degrees of the runway line.
+- ILS without a glide slope: on some runways the yellow bar moved to the wrong side.
+- DME: the speed is worked out over a whole second and with the clock of DCS. In one picture from a flight it stood at 0 KT; the cause of
+  that is not known for certain.
+- The frequency knobs of COMM, NAV and ADF turn when you click or use the wheel, one notch of 20 degrees for each step. They have ribs and
+  white marks, so that you see it.
+None of this has been checked in DCS yet.
 
 NEW IN 1.9.9
 - The outside air thermometer below the mirror has a face, a needle that shows the temperature, and a seal where it goes through the

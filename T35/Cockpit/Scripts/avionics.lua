@@ -3,7 +3,7 @@
 dofile(LockOn_Options.script_path .. "command_defs.lua")
 dofile(LockOn_Options.script_path .. "beacons.lua")
 dofile(LockOn_Options.script_path .. "breakers.lua")
-local VERSION = "1.9.9"				-- as in entry.lua; on screen at the start, to see which version DCS has loaded
+local VERSION = "1.9.10"				-- as in entry.lua; on screen at the start, to see which version DCS has loaded
 local dev = GetSelf()
 local sensors = get_base_data()
 
@@ -20,15 +20,17 @@ local nav_bearing, nav_runway = get_param_handle("T35_NAV_BRG"), get_param_handl
 local slope_on, slope_off = get_param_handle("T35_GS_ON"), get_param_handle("T35_GS_OFF")		-- glide slope: received, degrees above the aircraft
 local dme_nm, dme_kt = get_param_handle("T35_DME_NM"), get_param_handle("T35_DME_KT")		-- DME: distance, speed towards the station
 local cover, blocked, tried = get_param_handle("T35_STARTER_COVER"), get_param_handle("T35_STARTER_BLOCKED"), nil		-- starter cover, 1 = open; goes up with every try under the closed cover
-local last, since = nil, 0
+local closing, last, last_time = 0, nil, 0			-- distance of the DME station and the clock at the last look, for the speed
 local lists, listed = get_param_handle("T35_BEACON_LISTS"), nil	-- goes up when the pilot asks for the list of beacons
 local wait = 0
 local chocks, crew, crew_wait = get_param_handle("T35_CHOCKS"), nil, 0		-- wheel chocks, 1 = in place; what the ground crew is doing now: "in", "out", "look" or nothing
 local seat = get_param_handle("T35_SEAT")		-- where the player sits: 0 front, 1 rear. The cockpit model hides the figure there
 local mic = get_param_handle("T35_MIC")			-- INTERCOM switch: 0 HOT, the microphone is always open and the ground crew hears it, 1 COLD
-mic:set(1)
+local cold = 1						-- DCS moves a parameter on between two calls of set, so what does not change is set in every update too
+mic:set(cold)
 local tones = get_param_handle("T35_AUDIO_MKR")		-- button MKR of the audio panel: 1 in = the marker tones are heard (warning_sound.lua)
-tones:set(1)
+local tones_in = 1
+tones:set(tones_in)
 local marker, sense = get_param_handle("T35_MARKER"), get_param_handle("T35_MKR_SW")		-- marker beacon under the aircraft: 1 outer, 2 middle, 3 inner; the switch: 0 HIGH
 marker:set(0)
 local held_shut, asked = get_param_handle("T35_SEAL_HOLDS"), nil		-- goes up when the canopy cannot move because of its seal
@@ -99,11 +101,13 @@ end
 function update()
 	seat:set(get_player_crew_index and get_player_crew_index() or 0)
 	ground_crew()
+	mic:set(cold)
+	tones:set(tones_in)
 	headset:set((audio:get() or 0) > 0.5 and 1 or 0)
 	heading:set(math.deg(sensors.getMagneticHeading()) % 360)
 	day:set(get_absolute_model_time() % 86400)			-- seconds since midnight
 	-- From the frequencies in the receivers to the stations, five times a second
-	wait, since = wait - update_time_step, since + update_time_step
+	wait = wait - update_time_step
 	if wait <= 0 then
 		wait = 0.2
 		local x, y, z = sensors.getSelfCoordinates()
@@ -117,9 +121,16 @@ function update()
 		slope_on:set(off_path and 1 or 0)
 		slope_off:set(off_path or 0)
 		dme_nm:set(range and range / 1852 or -1)
-		local closing = range and last and (last - range) / since or 0
-		dme_kt:set(math.abs(closing) < 400 and closing * 1.94384 or 0)		-- a jump is another station, not speed
-		last, since = range, 0
+		local now = get_absolute_model_time()
+		-- The speed over a whole second: if DCS moves the position on less often than this script looks, single steps are 0 or far too long
+		if not (range and last) or now < last_time then
+			closing, last, last_time = 0, range, now
+		elseif now - last_time >= 1 then
+			closing = (last - range) / (now - last_time)
+			if math.abs(closing) > 400 then closing = 0 end						-- a jump is another station, not speed
+			last, last_time = range, now
+		end
+		dme_kt:set(closing * 1.94384)
 		local n = lists:get() or 0
 		if listed and n > listed then print_message_to_user(beacon_list(x, y, z), 20) end
 		listed = n
@@ -202,8 +213,9 @@ local HELD = {
 
 function SetCommand(command, value)
 	if command == K.MicSelect then
-		mic:set(1 - mic:get())
-		print_message_to_user(mic:get() == 1 and "INTERCOM switch: COLD, only the push-to-talk key is heard." or "INTERCOM switch: HOT, the ground crew hears you.", 5)
+		cold = 1 - cold
+		mic:set(cold)
+		print_message_to_user(cold == 1 and "INTERCOM switch: COLD, only the push-to-talk key is heard." or "INTERCOM switch: HOT, the ground crew hears you.", 5)
 	elseif command == K.CrewDeaf then
 		print_message_to_user((audio:get() or 0) < 0.5 and "The ground crew does not hear you: the audio panel has no electricity. Check the master switch and the AUDIO breaker, or open the canopy."
 			or "The ground crew does not hear you. Set the INTERCOM switch to HOT (Right Ctrl + \\), or open the canopy.", 10)
@@ -222,7 +234,8 @@ function SetCommand(command, value)
 	elseif value == 0 then
 		return
 	elseif command == D.AudioMkr then
-		tones:set(1 - tones:get())
+		tones_in = 1 - tones_in
+		tones:set(tones_in)
 	elseif command == D.Mixture and value < 0 and seat:get() == 1 then
 		print_message_to_user("The rear mixture lever only goes forward. The catch that lets it back is on the front lever.", 6)
 	elseif TURN[command] then

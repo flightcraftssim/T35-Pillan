@@ -8,7 +8,9 @@ local dev = GetSelf()
 local sensors = get_base_data()
 local DARK = 10							-- what a figure shows without power
 
-local update_time_step = 0.1
+-- DCS moves a parameter on between two calls of set, in the direction of its last change, so a figure that is set only when it changes
+-- runs away by itself. show() therefore sets everything in every step, and nothing else does.
+local update_time_step = 0.01
 make_default_activity(update_time_step)
 
 local supply = S.power and get_param_handle(S.power)
@@ -22,7 +24,11 @@ local second = {}						-- a second window for a standby frequency, if the radio 
 for i = 1, #(S.standby or {}) do second[i] = get_param_handle(S.standby[i]) end
 local sending = S.transmits and get_param_handle(S.transmits)		-- 1 while the push-to-talk key is held
 
-if sending then sending:set(0) end
+local turned = {}						-- knobs of the panel that turn: how many notches, 0 to NOTCHES - 1, clockwise
+for what, name in pairs(S.turns or {}) do turned[what] = { param = get_param_handle(name), at = 0 } end
+local NOTCHES = 18
+
+local pressed = 0						-- the push-to-talk key: 1 while it is held and the radio is on the headset
 local khz, standby = S.start_khz, S.standby_khz or S.start_khz
 local switched_on, working, connected = true, nil, nil
 local quiet = 0							-- seconds until the frequency is read back from the radio
@@ -48,16 +54,17 @@ local function show()
 		unit = unit / 10
 	end
 	lit:set(working and 1 or 0)
+	if sending then sending:set(pressed) end
+	for _what, t in pairs(turned) do t.param:set(t.at) end
 end
 
 local function tune(new)
 	khz, quiet = new, 1
 	radio("set_frequency", khz * 1E3)
-	show()
 end
 
 local function turn_to(new)				-- what the knobs do
-	if S.standby then standby = new; show() else tune(new) end
+	if S.standby then standby = new else tune(new) end
 end
 
 local function swap()
@@ -65,11 +72,15 @@ local function swap()
 		local old = khz
 		tune(standby)
 		standby = old
-		show()
 	end
 end
 
+local function knob(what, n)
+	if turned[what] then turned[what].at = (turned[what].at + n) % NOTCHES end
+end
+
 local function turn_mhz(n)
+	knob("mhz", n)
 	local khz = S.standby and standby or khz
 	local low, high = math.floor(S.min_khz / 1000), math.floor(S.max_khz / 1000)
 	local mhz = low + (math.floor(khz / 1000) - low + n) % (high - low + 1)
@@ -77,6 +88,7 @@ local function turn_mhz(n)
 end
 
 local function turn_khz(n)
+	knob("khz", n)
 	local khz = S.standby and standby or khz
 	local mhz = math.floor(khz / 1000) * 1000
 	turn_to(math.max(S.min_khz, math.min(S.max_khz, mhz + (khz - mhz + n * S.step_khz) % 1000)))
@@ -110,7 +122,7 @@ function update()
 		quiet = 0.5
 		local f = connected and tonumber(radio("get_frequency"))
 		local k = f and on_channel(f / 1E3)
-		if k and k ~= khz then khz = k; show() end
+		if k then khz = k end
 	end
 	if talk then
 		talk = talk - update_time_step
@@ -126,6 +138,7 @@ function update()
 			end
 		end
 	end
+	show()
 end
 
 function SetCommand(command, value)
@@ -134,8 +147,8 @@ function SetCommand(command, value)
 	elseif command == K.MhzDown then turn_mhz(-1)
 	elseif command == K.KhzUp   then turn_khz(1)
 	elseif command == K.KhzDown then turn_khz(-1)
-	elseif command == K.PttOn   then talk = 0.3; if sending then sending:set(connected and 1 or 0) end
-	elseif command == K.PttOff  then if sending then sending:set(0) end
+	elseif command == K.PttOn   then talk, pressed = 0.3, connected and 1 or 0
+	elseif command == K.PttOff  then pressed = 0
 	elseif command == K.Swap or command == M.Swap and value ~= 0 then swap()
 	elseif command == K.Towers  then
 		local x, _y, z = sensors.getSelfCoordinates()
